@@ -1,3 +1,12 @@
+# Stage 1: build the React frontend
+FROM node:24-slim AS frontend-build
+WORKDIR /frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+
 # Uses a lightened Python image, matching the environement I coded this in
 FROM python:3.11-slim 
 
@@ -18,6 +27,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copies the rest of the project into the image
 COPY . .
+
+COPY --from=frontend-build /frontend/dist ./frontend/dist
+
 
 # The app listens on port 8000
 EXPOSE 8000
