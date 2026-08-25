@@ -55,12 +55,15 @@ def predict_endpoint(request: MoleculeRequest):
 def health():
     return {"status": "ok"} # If asked for status will say ok, if it doesn't answer that's when you know you got a problem
 
-app.mount("/static", StaticFiles(directory="static"), name="static") # Makes the contents of the static/ folder reachable
-
+app.mount("/assets", StaticFiles(directory="frontend/dist/assets"), name="assets")
 # The main web page at root URL
 @app.get("/")
 def index():
-    return FileResponse("static/index.html")
+    return FileResponse("frontend/dist/index.html")
+
+@app.get("/favicon.svg")
+def favicon():
+    return FileResponse("frontend/dist/favicon.svg")
 
 @app.get("/draw")
 def draw_endpoint(smiles: str):
