@@ -34,7 +34,7 @@
   ## Architecture
   
   ```
-  Browser  (static/index.html + app.js)
+  Browser  (React + Vite frontend, built to frontend/dist)
      │  POST /predict         → synchronous single prediction
      │  POST /predict/batch   → async: returns a job_id, UI polls /jobs/{id}
      ▼
@@ -117,7 +117,7 @@
 
   ### Option C — Local development
 
-  Requires three processes running together — the API, a worker, and Redis:
+  Requires three processes running together, the API, a worker, and Redis, plus an optional fourth for frontend development:
 
   ```bash
   # 1. Redis (via Docker, or a local install)
@@ -128,6 +128,18 @@
   
   # 3. Worker (separate terminal)
   rq worker
+
+  # 4. Frontend dev server (separate terminal, optional)
+  cd frontend && npm run dev
+  ```
+
+  With the Vite dev server running, open http://localhost:5173 for hot reloading. Vite proxies `/predict`, `/jobs`,
+  and `/draw` to the API on port 8000, so no CORS setup is needed.
+
+  To serve the production build from FastAPI instead, build it once and open http://localhost:8000:
+
+  ```bash
+  cd frontend && npm run build
   ```
 
   > **Note:** batch predictions need the worker running. If single predictions work but batches hang, a worker (or
@@ -181,7 +193,7 @@
   measured.py        Looks up measured solubility + train/test membership
   app.py             FastAPI app (endpoints above)
   worker.py          RQ task for async batch prediction
-  static/            Web UI (index.html + app.js)
+  frontend/          React app (Vite); built to frontend/dist, served by FastAPI
   Dockerfile         Container image (installs RDKit's system libs)
   docker-compose.yml api + worker + redis
   k8s/               Kubernetes manifests (api, worker, redis, servicemonitor)
